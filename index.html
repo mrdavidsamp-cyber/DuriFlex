@@ -1,1 +1,1907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0c10" />
+  <title>DuriFlex</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --bg-elev: rgba(20, 22, 29, 0.82);
+      --panel: #141720;
+      --panel-2: #1b1f2b;
+      --text: #f5f7fb;
+      --muted: #9aa3b2;
+      --line: rgba(255, 255, 255, 0.09);
+      --accent: #e50914;
+      --accent-soft: rgba(229, 9, 20, 0.18);
+      --glass: rgba(18, 20, 27, 0.72);
+      --radius: 18px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    *:focus,
+    *:focus-visible {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+      border: 0;
+      background: none;
+    }
+
+    button {
+      cursor: pointer;
+      transition: transform 160ms var(--ease), opacity 180ms var(--ease), background 200ms var(--ease);
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      background: linear-gradient(to bottom, rgba(11, 12, 16, 0.94), rgba(11, 12, 16, 0.65));
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar.hidden {
+      display: none;
+    }
+
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 4px 2px;
+      border-radius: 999px;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-size: 15px;
+    }
+
+    .nav-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+
+    .nav-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .nav-pill.active {
+      background: #ffffff;
+      color: #0b0c10;
+    }
+
+    /* Subpage header (Search, Profile, Settings, Info, Credits, Player) */
+    .sub-header {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      background: var(--glass);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sub-header.active {
+      display: flex;
+    }
+
+    .back-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      flex: 0 0 auto;
+    }
+
+    .sub-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    /* Main container */
+    main {
+      padding-bottom: 128px;
+    }
+
+    .view {
+      display: none;
+      animation: fadeSlide 240ms var(--ease);
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: 410px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      background: #10131a;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center 20%;
+      filter: brightness(0.68);
+      transition: transform 500ms var(--ease);
+    }
+
+    .hero-grad {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, var(--bg) 6%, rgba(11, 12, 16, 0.35) 55%, rgba(11, 12, 16, 0.2) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 24px 18px 28px;
+      max-width: 680px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 6vw, 44px);
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-meta {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .hero-desc {
+      margin: 0 0 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: rgba(245, 247, 251, 0.88);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .hero-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 3;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: rgba(11, 12, 16, 0.55);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+    }
+
+    .hero-arrow.prev { left: 10px; }
+    .hero-arrow.next { right: 10px; }
+
+    /* Section & 2-col grid */
+    .section {
+      padding: 20px 16px 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (min-width: 900px) {
+      .grid-2 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-poster-wrap {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      background: var(--panel-2);
+      overflow: hidden;
+    }
+
+    .card-poster {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(11, 12, 16, 0.78);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .card-score {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(11, 12, 16, 0.78);
+      font-size: 11px;
+      font-weight: 700;
+      color: #6ee7b7;
+    }
+
+    .card-body {
+      padding: 10px 12px 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-meta {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Search view */
+    .search-box-wrap {
+      padding: 16px;
+    }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px 6px 14px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+
+    .search-bar input {
+      flex: 1;
+      font-size: 15px;
+      padding: 8px 4px;
+      min-width: 0;
+    }
+
+    .search-go {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .search-go.pulse {
+      animation: tapFade 320ms var(--ease);
+    }
+
+    @keyframes tapFade {
+      0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45); }
+      100% { box-shadow: 0 0 0 12px rgba(255, 255, 255, 0); }
+    }
+
+    /* Player view */
+    .player-shell {
+      padding: 14px 16px 28px;
+    }
+
+    .player-frame-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+
+    .player-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .episode-bar {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .season-select {
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .ep-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 700px) {
+      .ep-grid {
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+      }
+    }
+
+    .ep-btn {
+      padding: 10px 0;
+      border-radius: 10px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .ep-btn.active {
+      background: var(--accent);
+      color: #fff;
+      transform: scale(1.04);
+    }
+
+    /* Comments */
+    .comments-box {
+      margin-top: 22px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .comment-form input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      font-size: 14px;
+    }
+
+    .comment-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .comment-item:last-child {
+      border-bottom: 0;
+    }
+
+    /* Profile & Settings & Info & Credits */
+    .page-pad {
+      padding: 18px 16px 32px;
+    }
+
+    .surface-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .list-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .list-row:last-child {
+      border-bottom: 0;
+    }
+
+    .list-row.danger {
+      color: #ff6b6b;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 9px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .auth-tab.active {
+      background: #fff;
+      color: #0b0c10;
+    }
+
+    .field {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    /* Floating bottom dock bars */
+    .dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      pointer-events: none;
+    }
+
+    .dock-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .dock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--glass);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--line);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .dock-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+    }
+
+    .dock-btn.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    /* Compact circular AI FAB that expands on tap */
+    .ai-fab {
+      pointer-events: auto;
+      height: 52px;
+      width: 52px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #0b0c10;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      transition: width 280ms var(--ease), padding 280ms var(--ease);
+    }
+
+    .ai-fab.expanded {
+      width: auto;
+      padding: 0 16px;
+    }
+
+    .ai-fab-label {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      display: none;
+    }
+
+    .ai-fab.expanded .ai-fab-label {
+      display: inline;
+    }
+
+    /* Profile pull-up sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 520px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      overflow: hidden;
+      animation: sheetUp 240ms var(--ease);
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* AI Drawer */
+    .ai-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .ai-drawer.open {
+      display: flex;
+    }
+
+    .ai-panel {
+      width: 100%;
+      max-width: 640px;
+      height: 82vh;
+      background: var(--bg);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .ai-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .ai-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      max-width: 85%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+
+    .ai-attach-strip {
+      display: flex;
+      gap: 8px;
+      padding: 0 12px 8px;
+      overflow-x: auto;
+    }
+
+    .ai-attach-strip:empty {
+      display: none;
+    }
+
+    .att-chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      font-size: 11px;
+    }
+
+    .att-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ai-composer {
+      padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      background: var(--bg-elev);
+    }
+
+    .ai-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ai-input-row input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      font-size: 14px;
+      min-width: 0;
+    }
+
+    .icon-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+    }
+
+    .icon-circle.recording {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(18px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 99;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(245, 247, 251, 0.96);
+      color: #0b0c10;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms var(--ease), transform 220ms var(--ease);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .contact-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      text-decoration: none;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <!-- Main Topbar (hidden on Search, Profile, Settings, Info, Credits, Player) -->
+  <header id="main-topbar" class="topbar">
+    <button class="brand-btn" onclick="goHome()" aria-label="Home">
+      <img src="./logo.png" alt="DuriFlex" class="brand-logo" onerror="this.style.display='none'" />
+      <span class="brand-name">DURIFLEX</span>
+    </button>
+    <nav class="nav-pills" aria-label="Catalog tabs">
+      <button class="nav-pill active" data-tab="home" onclick="switchCatalogTab('home')">Home</button>
+      <button class="nav-pill" data-tab="movies" onclick="switchCatalogTab('movies')">Movies</button>
+      <button class="nav-pill" data-tab="tv" onclick="switchCatalogTab('tv')">TV Shows</button>
+      <button class="nav-pill" data-tab="anime" onclick="switchCatalogTab('anime')">Anime</button>
+    </nav>
+  </header>
+
+  <!-- Subpage Header -->
+  <header id="sub-header" class="sub-header">
+    <button class="back-btn" onclick="goBack()" aria-label="Back">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M15 18l-6-6 6-6" />
+      </svg>
+    </button>
+    <div id="sub-title" class="sub-title">Back</div>
+  </header>
+
+  <main>
+    <!-- HOME / CATALOG VIEW -->
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <div id="hero-bg" class="hero-bg"></div>
+        <div class="hero-grad"></div>
+        <button class="hero-arrow prev" onclick="cycleHero(-1)" aria-label="Previous">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="hero-content">
+          <div id="hero-badge" class="hero-badge">FEATURED</div>
+          <h1 id="hero-title" class="hero-title">Loading...</h1>
+          <div id="hero-meta" class="hero-meta"></div>
+          <p id="hero-desc" class="hero-desc"></p>
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="playHero()">Play Now</button>
+            <button class="btn-secondary" onclick="toggleHeroWatchlist()">Watchlist</button>
+          </div>
+        </div>
+        <button class="hero-arrow next" onclick="cycleHero(1)" aria-label="Next">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 id="catalog-heading" class="section-title">Trending</h2>
+          <span id="catalog-count" class="section-sub"></span>
+        </div>
+        <div id="catalog-grid" class="grid-2"></div>
+        <div style="text-align:center;margin-top:18px;">
+          <button id="load-more-btn" class="btn-secondary" onclick="loadCatalog(true)">Load More</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEARCH VIEW -->
+    <section id="view-search" class="view">
+      <div class="search-box-wrap">
+        <form class="search-bar" onsubmit="handleSearchSubmit(event)">
+          <input id="search-input" type="search" placeholder="Search movies, TV shows, anime..." autocomplete="off" />
+          <button id="search-go-btn" class="search-go" type="submit" aria-label="Search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.35-4.35" />
+            </svg>
+          </button>
+        </form>
+      </div>
+      <div class="section" style="padding-top:0;">
+        <div class="section-head">
+          <h2 id="search-heading" class="section-title">Search Results</h2>
+          <span id="search-status" class="section-sub"></span>
+        </div>
+        <div id="search-grid" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- LIBRARY VIEW -->
+    <section id="view-library" class="view">
+      <div class="page-pad">
+        <div class="auth-tabs" style="margin-bottom:16px;">
+          <button class="auth-tab active" data-lib="watchlist" onclick="switchLibTab('watchlist')">Watchlist</button>
+          <button class="auth-tab" data-lib="history" onclick="switchLibTab('history')">History</button>
+          <button class="auth-tab" data-lib="completed" onclick="switchLibTab('completed')">Completed</button>
+        </div>
+        <div id="library-grid" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- PLAYER VIEW -->
+    <section id="view-player" class="view">
+      <div class="player-shell">
+        <div class="player-frame-wrap">
+          <iframe
+            id="player-iframe"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
+            allowfullscreen
+            referrerpolicy="no-referrer"
+          ></iframe>
+        </div>
+        <div class="episode-bar">
+          <div>
+            <h2 id="player-title" style="margin:0;font-size:20px;"></h2>
+            <div id="player-sub" style="color:var(--muted);font-size:13px;"></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="season-select" class="season-select" onchange="onSeasonChange()"></select>
+            <button class="btn-secondary" onclick="markCompleted()">Completed</button>
+          </div>
+        </div>
+        <div id="episode-grid" class="ep-grid"></div>
+
+        <div class="comments-box">
+          <div style="font-weight:700;font-size:15px;">Comments</div>
+          <form class="comment-form" onsubmit="submitComment(event)">
+            <input id="comment-input" type="text" placeholder="Write a comment..." maxlength="800" />
+            <button class="btn-primary" type="submit">Post</button>
+          </form>
+          <div id="comments-list" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE VIEW -->
+    <section id="view-profile" class="view">
+      <div class="page-pad">
+        <div id="profile-card" class="surface-card"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS VIEW -->
+    <section id="view-settings" class="view">
+      <div class="page-pad">
+        <div class="surface-card" style="padding:0;">
+          <button class="list-row" onclick="openSubView('info')">
+            <span>Info</span>
+            <span>&rsaquo;</span>
+          </button>
+          <button class="list-row" onclick="openSubView('credits')">
+            <span>Credits</span>
+            <span>&rsaquo;</span>
+          </button>
+          <button class="list-row" onclick="signOutImmediate()">
+            <span>Sign Out</span>
+          </button>
+          <button class="list-row danger" onclick="confirmDeleteAccount()">
+            <span>Delete Account</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INFO VIEW -->
+    <section id="view-info" class="view">
+      <div class="page-pad">
+        <div class="surface-card">
+          <h2 style="margin:0 0 8px;">DuriFlex — First Beta</h2>
+          <p style="color:var(--muted);line-height:1.6;margin:0 0 12px;">
+            Welcome to the first accessible beta release of DuriFlex, created by <strong>DuriLord</strong>.
+          </p>
+          <p style="color:var(--muted);line-height:1.6;margin:0 0 12px;">
+            Because this is an early beta, some external sign-in flows (such as Google or email-linked options) may occasionally encounter issues. Username and password accounts are the most reliable way to save your session right now.
+          </p>
+          <p style="color:var(--muted);line-height:1.6;margin:0;">
+            <strong>Duriflex AI</strong> helps you discover titles, discuss plots, and analyze attached images, audio, video thumbnails, or text scripts.
+          </p>
+          <a class="contact-btn" href="mailto:mrdavidsamp@gmail.com?subject=DuriFlex%20Beta%20Feedback">
+            Contact DuriLord
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREDITS VIEW -->
+    <section id="view-credits" class="view">
+      <div class="page-pad">
+        <div class="surface-card">
+          <h2 style="margin:0 0 8px;">Credits</h2>
+          <p style="color:var(--muted);line-height:1.6;margin:0 0 8px;">
+            Creator &amp; Direction: <strong>DuriLord</strong>
+          </p>
+          <p style="color:var(--muted);line-height:1.6;margin:0;">
+            Catalog &amp; Metadata: Movie and series listings powered by TMDB.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Bottom Dock + Compact Circular AI FAB -->
+  <div class="dock-wrap">
+    <div class="dock-group">
+      <div class="dock-pill">
+        <button class="dock-btn" data-dock="search" onclick="openSubView('search')" aria-label="Search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.35-4.35" />
+          </svg>
+        </button>
+      </div>
+      <div class="dock-pill">
+        <button class="dock-btn" data-dock="profile" onclick="toggleProfileSheet()" aria-label="Profile">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+          </svg>
+        </button>
+        <button class="dock-btn" data-dock="library" onclick="openSubView('library')" aria-label="Library">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 4h12v16l-6-4-6 4V4z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <button id="ai-fab" class="ai-fab" onclick="handleAiFabTap()" aria-label="Duriflex AI">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M12 3l1.9 4.6L19 9.5l-4.1 2.9L13.5 18 12 14.8 10.5 18l-1.4-5.6L5 9.5l5.1-1.9L12 3z" />
+      </svg>
+      <span class="ai-fab-label">Duriflex AI</span>
+    </button>
+  </div>
+
+  <!-- Profile Pull-Up Sheet (Auth options only) -->
+  <div id="profile-sheet-backdrop" class="sheet-backdrop" onclick="onSheetBackdrop(event)">
+    <div id="profile-sheet" class="sheet"></div>
+  </div>
+
+  <!-- AI Drawer -->
+  <div id="ai-drawer" class="ai-drawer" onclick="onAiBackdrop(event)">
+    <div class="ai-panel">
+      <div class="ai-head">
+        <strong>Duriflex AI</strong>
+        <button class="back-btn" onclick="closeAiDrawer()" aria-label="Close AI">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="ai-messages" class="ai-messages"></div>
+      <div id="ai-attach-strip" class="ai-attach-strip"></div>
+      <form class="ai-composer" onsubmit="sendAiMessage(event)">
+        <div class="ai-input-row">
+          <label class="icon-circle" title="Attach image, video, audio, or .txt script">
+            <input id="ai-file-input" type="file" accept="image/*,video/*,audio/*,.txt,text/plain" multiple hidden onchange="handleAiFiles(event)" />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48" />
+            </svg>
+          </label>
+          <button id="ai-mic-btn" type="button" class="icon-circle" onclick="toggleVoiceInput()" aria-label="Voice input">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0014 0M12 18v3" />
+            </svg>
+          </button>
+          <input id="ai-input" type="text" placeholder="Ask about movies or anime..." autocomplete="off" />
+          <button class="btn-primary" type="submit" style="padding:10px 16px;">Send</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const WORKER_URL = "https://durilord.mrdavidsamp.workers.dev";
+    const STORAGE = {
+      session: "df_session_token",
+      user: "df_user_profile",
+      mal: "df_mal_token",
+      watchlist: "df_watchlist",
+      history: "df_history",
+      completed: "df_completed",
+    };
+
+    const state = {
+      tab: "home",
+      page: 1,
+      hasMore: true,
+      items: [],
+      heroIndex: 0,
+      view: "home",
+      prevView: "home",
+      libTab: "watchlist",
+      currentMedia: null,
+      currentSeason: 1,
+      currentEpisode: 1,
+      aiExpanded: false,
+      aiHistory: [],
+      aiAttachments: [],
+      mediaRecorder: null,
+      audioChunks: [],
+      recognition: null,
+    };
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function getSession() {
+      return localStorage.getItem(STORAGE.session) || "";
+    }
+
+    function getUser() {
+      try { return JSON.parse(localStorage.getItem(STORAGE.user) || "null"); }
+      catch { return null; }
+    }
+
+    function setAuth(token, user) {
+      if (token) localStorage.setItem(STORAGE.session, token);
+      if (user) localStorage.setItem(STORAGE.user, JSON.stringify(user));
+    }
+
+    function clearAuth() {
+      localStorage.removeItem(STORAGE.session);
+      localStorage.removeItem(STORAGE.user);
+      localStorage.removeItem(STORAGE.mal);
+    }
+
+    function readList(key) {
+      try { return JSON.parse(localStorage.getItem(key) || "[]"); }
+      catch { return []; }
+    }
+
+    function writeList(key, arr) {
+      localStorage.setItem(key, JSON.stringify(arr));
+    }
+
+    function updateChrome() {
+      const hideTopbar = ["search", "profile", "settings", "info", "credits", "player"].includes(state.view);
+      document.getElementById("main-topbar").classList.toggle("hidden", hideTopbar);
+
+      const subHeader = document.getElementById("sub-header");
+      const titles = {
+        search: "Search",
+        library: "Library",
+        player: state.currentMedia?.title || "Player",
+        profile: "Profile",
+        settings: "Settings",
+        info: "Info",
+        credits: "Credits",
+      };
+      if (hideTopbar || state.view === "library") {
+        subHeader.classList.add("active");
+        document.getElementById("sub-title").textContent = titles[state.view] || "Back";
+      } else {
+        subHeader.classList.remove("active");
+      }
+
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.getElementById(`view-${state.view}`)?.classList.add("active");
+
+      document.querySelectorAll(".dock-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.dock === state.view);
+      });
+    }
+
+    function openSubView(name) {
+      closeProfileSheet();
+      if (state.view !== name) state.prevView = state.view;
+      state.view = name;
+      updateChrome();
+      if (name === "library") renderLibrary();
+      if (name === "profile") renderProfileView();
+      if (name === "search") document.getElementById("search-input").focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goBack() {
+      if (state.view === "info" || state.view === "credits") {
+        state.view = "settings";
+      } else if (state.view === "settings") {
+        state.view = "profile";
+      } else {
+        state.view = state.prevView || "home";
+      }
+      updateChrome();
+      if (state.view === "profile") renderProfileView();
+      if (state.view === "library") renderLibrary();
+    }
+
+    function goHome() {
+      closeProfileSheet();
+      state.view = "home";
+      switchCatalogTab("home");
+      updateChrome();
+    }
+
+    async function switchCatalogTab(tab) {
+      state.tab = tab;
+      state.page = 1;
+      state.items = [];
+      document.querySelectorAll(".nav-pill").forEach((p) => {
+        p.classList.toggle("active", p.dataset.tab === tab);
+      });
+      const labels = { home: "Trending", movies: "Movies", tv: "TV Shows", anime: "Anime" };
+      document.getElementById("catalog-heading").textContent = labels[tab] || "Trending";
+      await loadCatalog(false);
+    }
+
+    async function loadCatalog(append) {
+      const nextPage = append ? state.page + 1 : 1;
+      try {
+        const res = await fetch(`${WORKER_URL}/api/catalog?tab=${encodeURIComponent(state.tab)}&page=${nextPage}`);
+        const data = await res.json();
+        const list = Array.isArray(data.items) ? data.items : [];
+        state.items = append ? [...state.items, ...list] : list;
+        state.page = nextPage;
+        state.hasMore = Boolean(data.hasMore);
+        document.getElementById("load-more-btn").style.display = state.hasMore ? "inline-flex" : "none";
+        if (!append) state.heroIndex = 0;
+        renderHero();
+        renderCatalogGrid();
+      } catch {
+        toast("Failed to load catalog");
+      }
+    }
+
+    function renderHero() {
+      const item = state.items[state.heroIndex];
+      if (!item) return;
+      document.getElementById("hero-bg").style.backgroundImage = `url('${item.backdrop || item.poster || ""}')`;
+      document.getElementById("hero-badge").textContent = (item.media_type || "MEDIA").toUpperCase();
+      document.getElementById("hero-title").textContent = item.title;
+      document.getElementById("hero-meta").textContent = `${item.year || ""} • Rating ${item.rating || "N/A"}`;
+      document.getElementById("hero-desc").textContent = item.overview || "";
+    }
+
+    function cycleHero(dir) {
+      if (!state.items.length) return;
+      state.heroIndex = (state.heroIndex + dir + state.items.length) % state.items.length;
+      renderHero();
+    }
+
+    function cardHTML(item) {
+      const type = (item.media_type || "movie").toUpperCase();
+      return `
+        <button class="card" onclick='openPlayer(${JSON.stringify(item).replace(/'/g, "&#39;")})'>
+          <div class="card-poster-wrap">
+            <img class="card-poster" src="${item.poster || "./logo.png"}" alt="${item.title}" loading="lazy" />
+            <span class="card-tag">${type}</span>
+            <span class="card-score">${item.rating || "N/A"}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${item.title}</div>
+            <div class="card-meta"><span>${item.year || ""}</span><span>TMDB</span></div>
+          </div>
+        </button>
+      `;
+    }
+
+    function renderCatalogGrid() {
+      const grid = document.getElementById("catalog-grid");
+      grid.innerHTML = state.items.map(cardHTML).join("");
+      document.getElementById("catalog-count").textContent = `${state.items.length} titles`;
+    }
+
+    function playHero() {
+      const item = state.items[state.heroIndex];
+      if (item) openPlayer(item);
+    }
+
+    function toggleHeroWatchlist() {
+      const item = state.items[state.heroIndex];
+      if (!item) return;
+      const list = readList(STORAGE.watchlist);
+      const exists = list.some((x) => x.id === item.id);
+      const next = exists ? list.filter((x) => x.id !== item.id) : [item, ...list];
+      writeList(STORAGE.watchlist, next);
+      toast(exists ? "Removed from Watchlist" : "Added to Watchlist");
+    }
+
+    async function handleSearchSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById("search-go-btn");
+      btn.classList.remove("pulse");
+      void btn.offsetWidth;
+      btn.classList.add("pulse");
+
+      const q = document.getElementById("search-input").value.trim();
+      if (!q) return;
+      document.getElementById("search-heading").textContent = `Results for "${q}"`;
+      document.getElementById("search-status").textContent = "Searching...";
+      try {
+        const res = await fetch(`${WORKER_URL}/api/search?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        const items = Array.isArray(data.items) ? data.items : [];
+        document.getElementById("search-status").textContent = `${items.length} found`;
+        document.getElementById("search-grid").innerHTML = items.length
+          ? items.map(cardHTML).join("")
+          : '<p style="color:var(--muted);">No matching titles found.</p>';
+      } catch {
+        document.getElementById("search-status").textContent = "Error";
+      }
+    }
+
+    function buildEmbedUrl(item, season, episode) {
+      const id = encodeURIComponent(item.tmdbId || item.id || "");
+      if (item.media_type === "movie") {
+        return `https://framextv.app/embed/movie/${id}`;
+      }
+      return `https://framextv.app/embed/tv/${id}/${season}/${episode}`;
+    }
+
+    function openPlayer(item, season = 1, episode = 1) {
+      closeProfileSheet();
+      state.currentMedia = item;
+      state.currentSeason = season;
+      state.currentEpisode = episode;
+      if (state.view !== "player") state.prevView = state.view;
+      state.view = "player";
+      updateChrome();
+
+      document.getElementById("player-title").textContent = item.title;
+      document.getElementById("player-sub").textContent = `${(item.media_type || "movie").toUpperCase()} • ${item.year || ""}`;
+
+      const sel = document.getElementById("season-select");
+      if (item.media_type === "movie") {
+        sel.style.display = "none";
+        document.getElementById("episode-grid").innerHTML = "";
+      } else {
+        sel.style.display = "inline-block";
+        sel.innerHTML = Array.from({ length: 6 }, (_, i) => `<option value="${i + 1}">Season ${i + 1}</option>`).join("");
+        sel.value = String(season);
+        renderEpisodes();
+      }
+
+      document.getElementById("player-iframe").src = buildEmbedUrl(item, season, episode);
+      saveHistory(item, season, episode);
+      loadComments(item.id || item.tmdbId);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function onSeasonChange() {
+      state.currentSeason = Number(document.getElementById("season-select").value || 1);
+      state.currentEpisode = 1;
+      renderEpisodes();
+      document.getElementById("player-iframe").src = buildEmbedUrl(state.currentMedia, state.currentSeason, 1);
+    }
+
+    function renderEpisodes() {
+      const grid = document.getElementById("episode-grid");
+      grid.innerHTML = Array.from({ length: 24 }, (_, i) => {
+        const ep = i + 1;
+        return `<button class="ep-btn ${ep === state.currentEpisode ? "active" : ""}" onclick="selectEpisode(${ep})">${ep}</button>`;
+      }).join("");
+    }
+
+    function selectEpisode(ep) {
+      state.currentEpisode = ep;
+      renderEpisodes();
+      document.getElementById("player-iframe").src = buildEmbedUrl(state.currentMedia, state.currentSeason, ep);
+      saveHistory(state.currentMedia, state.currentSeason, ep);
+    }
+
+    function saveHistory(item, season, episode) {
+      const hist = readList(STORAGE.history).filter((x) => x.id !== item.id);
+      hist.unshift({ ...item, season, episode, watchedAt: Date.now() });
+      writeList(STORAGE.history, hist.slice(0, 60));
+    }
+
+    function markCompleted() {
+      if (!state.currentMedia) return;
+      const done = readList(STORAGE.completed).filter((x) => x.id !== state.currentMedia.id);
+      done.unshift(state.currentMedia);
+      writeList(STORAGE.completed, done);
+      toast("Marked as Completed");
+    }
+
+    function switchLibTab(tab) {
+      state.libTab = tab;
+      document.querySelectorAll("[data-lib]").forEach((b) => b.classList.toggle("active", b.dataset.lib === tab));
+      renderLibrary();
+    }
+
+    function renderLibrary() {
+      const map = {
+        watchlist: STORAGE.watchlist,
+        history: STORAGE.history,
+        completed: STORAGE.completed,
+      };
+      const items = readList(map[state.libTab] || STORAGE.watchlist);
+      document.getElementById("library-grid").innerHTML = items.length
+        ? items.map(cardHTML).join("")
+        : '<p style="color:var(--muted);">Nothing here yet.</p>';
+    }
+
+    async function loadComments(movieId) {
+      const el = document.getElementById("comments-list");
+      try {
+        const res = await fetch(`${WORKER_URL}/api/comments?movie_id=${encodeURIComponent(movieId)}`);
+        const data = await res.json();
+        const comments = Array.isArray(data.comments) ? data.comments : [];
+        el.innerHTML = comments.length
+          ? comments.map((c) => `
+              <div class="comment-item">
+                <div style="font-size:12px;font-weight:700;">${escapeHtml(c.author_name || "User")}</div>
+                <div style="font-size:14px;margin-top:3px;">${escapeHtml(c.body || "")}</div>
+              </div>
+            `).join("")
+          : '<div style="color:var(--muted);font-size:13px;padding-top:8px;">No comments yet.</div>';
+      } catch {
+        el.innerHTML = '<div style="color:var(--muted);font-size:13px;">Could not load comments.</div>';
+      }
+    }
+
+    async function submitComment(e) {
+      e.preventDefault();
+      const token = getSession();
+      if (!token) return toast("Sign in from Profile to comment");
+      const input = document.getElementById("comment-input");
+      const body = input.value.trim();
+      if (!body || !state.currentMedia) return;
+      const res = await fetch(`${WORKER_URL}/api/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ movie_id: String(state.currentMedia.id || state.currentMedia.tmdbId), body }),
+      });
+      const data = await res.json();
+      if (!res.ok) return toast(data.error || "Comment failed");
+      input.value = "";
+      toast("Comment posted");
+      loadComments(state.currentMedia.id || state.currentMedia.tmdbId);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    /* Profile sheet toggle */
+    function toggleProfileSheet() {
+      const backdrop = document.getElementById("profile-sheet-backdrop");
+      if (backdrop.classList.contains("open")) {
+        closeProfileSheet();
+        return;
+      }
+      renderProfileSheet();
+      backdrop.classList.add("open");
+    }
+
+    function closeProfileSheet() {
+      document.getElementById("profile-sheet-backdrop").classList.remove("open");
+    }
+
+    function onSheetBackdrop(e) {
+      if (e.target.id === "profile-sheet-backdrop") closeProfileSheet();
+    }
+
+    function renderProfileSheet() {
+      const user = getUser();
+      const sheet = document.getElementById("profile-sheet");
+      if (user) {
+        sheet.innerHTML = `
+          <button class="list-row" onclick="openSubView('profile')">
+            <span>Account: <strong>${escapeHtml(user.name || user.username || "User")}</strong></span>
+            <span>&rsaquo;</span>
+          </button>
+          <button class="list-row" onclick="openSubView('settings')">
+            <span>Settings</span>
+            <span>&rsaquo;</span>
+          </button>
+        `;
+      } else {
+        sheet.innerHTML = `
+          <button class="list-row" onclick="startGoogleAuth()"><span>Continue with Google</span><span>&rsaquo;</span></button>
+          <button class="list-row" onclick="startMalAuth()"><span>Sign in with MyAnimeList</span><span>&rsaquo;</span></button>
+          <button class="list-row" onclick="openSubView('profile')"><span>Sign in / Sign up with DuriFlex</span><span>&rsaquo;</span></button>
+          <button class="list-row" onclick="openSubView('settings')"><span>Settings</span><span>&rsaquo;</span></button>
+        `;
+      }
+    }
+
+    function renderProfileView() {
+      const user = getUser();
+      const card = document.getElementById("profile-card");
+      if (user) {
+        card.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <h2 style="margin:0;">${escapeHtml(user.name || user.username || "User")}</h2>
+              <div style="color:var(--muted);font-size:13px;">${escapeHtml(user.email || "")}</div>
+            </div>
+            <button class="btn-secondary" onclick="openSubView('settings')">Settings</button>
+          </div>
+        `;
+        return;
+      }
+
+      card.innerHTML = `
+        <div class="auth-tabs">
+          <button id="tab-login" class="auth-tab active" onclick="setAuthMode('login')">Sign In</button>
+          <button id="tab-register" class="auth-tab" onclick="setAuthMode('register')">Create Account</button>
+        </div>
+        <form onsubmit="submitLocalAuth(event)">
+          <input id="auth-username" class="field" type="text" placeholder="Username" autocomplete="username" required />
+          <input id="auth-password" class="field" type="password" placeholder="Password (6+ chars)" autocomplete="current-password" required />
+          <button id="auth-submit-btn" class="btn-primary" style="width:100%;justify-content:center;" type="submit">Sign In</button>
+        </form>
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
+          <button class="btn-secondary" style="justify-content:center;" onclick="startGoogleAuth()">Continue with Google</button>
+          <button class="btn-secondary" style="justify-content:center;" onclick="startMalAuth()">Sign in with MyAnimeList</button>
+        </div>
+      `;
+    }
+
+    let authMode = "login";
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("tab-login")?.classList.toggle("active", mode === "login");
+      document.getElementById("tab-register")?.classList.toggle("active", mode === "register");
+      const btn = document.getElementById("auth-submit-btn");
+      if (btn) btn.textContent = mode === "login" ? "Sign In" : "Create Account";
+    }
+
+    async function submitLocalAuth(e) {
+      e.preventDefault();
+      const username = document.getElementById("auth-username").value.trim();
+      const password = document.getElementById("auth-password").value;
+      const endpoint = authMode === "login" ? "/auth/login" : "/auth/register";
+      try {
+        const res = await fetch(`${WORKER_URL}${endpoint}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) return toast(data.error || "Authentication failed");
+        setAuth(data.token, data.user);
+        toast(authMode === "login" ? "Signed in" : "Account created");
+        renderProfileView();
+      } catch {
+        toast("Network error");
+      }
+    }
+
+    function startGoogleAuth() {
+      const ret = encodeURIComponent(location.origin + location.pathname);
+      location.href = `${WORKER_URL}/auth/google/login?return_to=${ret}`;
+    }
+
+    function startMalAuth() {
+      const ret = encodeURIComponent(location.origin + location.pathname);
+      location.href = `${WORKER_URL}/auth/mal/login?return_to=${ret}`;
+    }
+
+    async function signOutImmediate() {
+      const token = getSession();
+      clearAuth();
+      if (token) {
+        fetch(`${WORKER_URL}/auth/logout`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        }).catch(() => {});
+      }
+      toast("Signed out");
+      state.view = "home";
+      updateChrome();
+    }
+
+    async function confirmDeleteAccount() {
+      if (!confirm("Are you sure you want to permanently delete your account?")) return;
+      const token = getSession();
+      try {
+        if (token) {
+          const res = await fetch(`${WORKER_URL}/auth/account`, {
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            return toast(err.error || "Could not delete account");
+          }
+        }
+        clearAuth();
+        toast("Account deleted");
+        state.view = "home";
+        updateChrome();
+      } catch {
+        toast("Network error");
+      }
+    }
+
+    /* AI FAB & Drawer */
+    function handleAiFabTap() {
+      const fab = document.getElementById("ai-fab");
+      if (!state.aiExpanded) {
+        state.aiExpanded = true;
+        fab.classList.add("expanded");
+        return;
+      }
+      openAiDrawer();
+    }
+
+    function openAiDrawer() {
+      closeProfileSheet();
+      document.getElementById("ai-drawer").classList.add("open");
+    }
+
+    function closeAiDrawer() {
+      document.getElementById("ai-drawer").classList.remove("open");
+      state.aiExpanded = false;
+      document.getElementById("ai-fab").classList.remove("expanded");
+    }
+
+    function onAiBackdrop(e) {
+      if (e.target.id === "ai-drawer") closeAiDrawer();
+    }
+
+    function appendAiMessage(role, text) {
+      const box = document.getElementById("ai-messages");
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderAttachStrip() {
+      const strip = document.getElementById("ai-attach-strip");
+      strip.innerHTML = state.aiAttachments.map((att, idx) => `
+        <div class="att-chip">
+          ${att.thumb ? `<img class="att-thumb" src="${att.thumb}" alt="" />` : ""}
+          <span>${escapeHtml(att.name)}</span>
+          <button type="button" onclick="removeAttachment(${idx})" aria-label="Remove">&times;</button>
+        </div>
+      `).join("");
+    }
+
+    function removeAttachment(idx) {
+      state.aiAttachments.splice(idx, 1);
+      renderAttachStrip();
+    }
+
+    async function handleAiFiles(e) {
+      const files = Array.from(e.target.files || []);
+      for (const file of files) {
+        if (file.type.startsWith("image/")) {
+          const dataUrl = await readAsDataURL(file);
+          state.aiAttachments.push({
+            kind: "image",
+            name: file.name,
+            mime: file.type,
+            thumb: dataUrl,
+            image_base64: dataUrl.split(",")[1] || "",
+          });
+        } else if (file.type.startsWith("video/")) {
+          const thumb = await extractVideoThumbnail(file);
+          state.aiAttachments.push({
+            kind: "video_thumb",
+            name: file.name,
+            mime: "image/jpeg",
+            thumb,
+            image_base64: thumb ? (thumb.split(",")[1] || "") : "",
+          });
+        } else if (file.type.startsWith("audio/")) {
+          const dataUrl = await readAsDataURL(file);
+          state.aiAttachments.push({
+            kind: "audio",
+            name: file.name,
+            mime: file.type,
+            thumb: "",
+            audio_base64: dataUrl.split(",")[1] || "",
+          });
+        } else if (file.type === "text/plain" || file.name.toLowerCase().endsWith(".txt")) {
+          const text = await file.text();
+          state.aiAttachments.push({
+            kind: "text",
+            name: file.name,
+            thumb: "",
+            text: text.slice(0, 8000),
+          });
+        }
+      }
+      e.target.value = "";
+      renderAttachStrip();
+    }
+
+    function readAsDataURL(file) {
+      return new Promise((resolve) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result || ""));
+        r.readAsDataURL(file);
+      });
+    }
+
+    function extractVideoThumbnail(file) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(file);
+        const vid = document.createElement("video");
+        vid.muted = true;
+        vid.src = url;
+        vid.currentTime = 0.5;
+        vid.onloadeddata = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 160;
+          canvas.height = 90;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+          const out = canvas.toDataURL("image/jpeg", 0.75);
+          URL.revokeObjectURL(url);
+          resolve(out);
+        };
+        vid.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve("");
+        };
+      });
+    }
+
+    async function toggleVoiceInput() {
+      const btn = document.getElementById("ai-mic-btn");
+      if (state.mediaRecorder && state.mediaRecorder.state === "recording") {
+        state.mediaRecorder.stop();
+        btn.classList.remove("recording");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.audioChunks = [];
+        const rec = new MediaRecorder(stream);
+        state.mediaRecorder = rec;
+        rec.ondataavailable = (ev) => {
+          if (ev.data.size > 0) state.audioChunks.push(ev.data);
+        };
+        rec.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(state.audioChunks, { type: "audio/webm" });
+          const buf = await blob.arrayBuffer();
+          toast("Transcribing...");
+          const res = await fetch(`${WORKER_URL}/?transcribe_only=1`, {
+            method: "POST",
+            headers: { "Content-Type": "audio/webm" },
+            body: buf,
+          });
+          const data = await res.json();
+          if (data.transcript) {
+            const input = document.getElementById("ai-input");
+            input.value = (input.value ? input.value + " " : "") + data.transcript;
+            input.focus();
+          }
+        };
+        rec.start();
+        btn.classList.add("recording");
+        toast("Listening... tap mic again to load");
+      } catch {
+        toast("Microphone permission denied");
+      }
+    }
+
+    async function sendAiMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById("ai-input");
+      const message = input.value.trim();
+      const attachments = state.aiAttachments.slice();
+      if (!message && !attachments.length) return;
+
+      appendAiMessage("user", message || `[Attached ${attachments.length} file(s)]`);
+      input.value = "";
+      state.aiAttachments = [];
+      renderAttachStrip();
+
+      const headers = { "Content-Type": "application/json" };
+      const token = getSession();
+      if (token) headers.Authorization = `Bearer ${token}`;
+
+      const primaryImg = attachments.find((a) => a.kind === "image" || a.kind === "video_thumb");
+      try {
+        const res = await fetch(`${WORKER_URL}/ai/chat`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            message,
+            history: state.aiHistory.slice(-12),
+            image_base64: primaryImg?.image_base64 || "",
+            image_mime: primaryImg?.mime || "image/jpeg",
+            attachments,
+          }),
+        });
+        const data = await res.json();
+        const reply = data.reply || data.error || "No response";
+        appendAiMessage("assistant", reply);
+        state.aiHistory.push({ role: "user", content: message || "Attached files" }, { role: "assistant", content: reply });
+      } catch {
+        appendAiMessage("assistant", "Network error talking to Duriflex AI.");
+      }
+    }
+
+    function consumeHashTokens() {
+      const h = location.hash || "";
+      const sessMatch = h.match(/df_session=([^&]+)/);
+      if (sessMatch) {
+        localStorage.setItem(STORAGE.session, decodeURIComponent(sessMatch[1]));
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+      const malMatch = h.match(/mal_token=([^&]+)/);
+      if (malMatch) {
+        localStorage.setItem(STORAGE.mal, decodeURIComponent(malMatch[1]));
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+    }
+
+    consumeHashTokens();
+    updateChrome();
+    loadCatalog(false);
+  </script>
+</body>
+</html>
